@@ -19,3 +19,8 @@ automation/fixtures/
 
 # Env
 .env
+
+# ASR training data and checkpoints
+training/corpus/
+training/runs/
+training/results/*.csv
