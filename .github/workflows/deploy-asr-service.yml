@@ -16,6 +16,8 @@ env:
 
 jobs:
   deploy:
+    # A fork has no HF_SPACE_TOKEN: skip instead of failing.
+    if: github.repository == 'Achraf-cyber/hackton-locallang'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout monorepo
