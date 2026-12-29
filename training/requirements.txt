@@ -1,0 +1,10 @@
+# GPU: install the CUDA build of torch first, see https://pytorch.org/get-started/locally/
+torch
+transformers>=4.40
+safetensors
+huggingface_hub
+jiwer
+numpy
+soundfile
+pyarrow
+pytest
