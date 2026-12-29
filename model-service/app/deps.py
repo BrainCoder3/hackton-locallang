@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -11,6 +12,10 @@ class Settings(BaseSettings):
 
     # Voir app/services/asr.py pour le detail des backends.
     ASR_BACKEND: Literal["local", "hf_api", "omnilingual", "omnilingual_ctc", "omnilingual_llm"] = "local"
+    # Dossier contenant des adaptateurs MMS fine-tunes (adapter.<lang>.safetensors,
+    # voir training/README.md), pour ASR_BACKEND=local. Une langue sans fichier
+    # garde l'adaptateur publie par Meta.
+    MMS_ADAPTER_DIR: Path | None = None
     TTS_BACKEND_DYU: Literal["mms", "omnivoice"] = "mms"
     HF_TOKEN: str | None = None
 

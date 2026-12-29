@@ -3,6 +3,7 @@ uvicorn[standard]
 python-multipart
 transformers
 torch
+safetensors
 accelerate
 sentencepiece
 pydantic-settings

@@ -36,6 +36,7 @@ import numpy as np
 import torch
 from huggingface_hub import InferenceClient
 from pydub import AudioSegment
+from safetensors.torch import load_file
 from transformers import AutoProcessor, Wav2Vec2ForCTC
 
 from app.deps import get_settings
@@ -82,6 +83,7 @@ class ASR:
         self.backend = settings.ASR_BACKEND
         self._stack = settings.MODEL_STACK
         self._hf_token = settings.HF_TOKEN
+        self._adapter_dir = settings.MMS_ADAPTER_DIR
 
         # La stack goaicorp remplace tous les backends ASR_BACKEND par les
         # modeles GO AI, charges via pipeline() au premier appel (lazy).
@@ -125,7 +127,20 @@ class ASR:
             return
         self.processor.tokenizer.set_target_lang(target_lang)
         self.model.load_adapter(target_lang)
+        self._load_finetuned_adapter(target_lang)
         self._current_lang = target_lang
+
+    def _load_finetuned_adapter(self, target_lang: str) -> None:
+        """Remplace l'adaptateur de Meta par celui de MMS_ADAPTER_DIR, s'il existe."""
+        if self._adapter_dir is None:
+            return
+        path = self._adapter_dir / f"adapter.{target_lang}.safetensors"
+        if not path.is_file():
+            return
+        result = self.model.load_state_dict(load_file(path), strict=False)
+        if result.unexpected_keys:
+            raise ValueError(f"{path} n'est pas un adaptateur pour {MODEL_NAME}")
+        logger.info("Adaptateur fine-tune charge : %s", path)
 
     def _load_audio(self, audio_path: str) -> np.ndarray:
         audio = AudioSegment.from_file(audio_path)
